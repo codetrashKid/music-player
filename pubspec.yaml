@@ -1,0 +1,29 @@
+name: musik_player
+description: Pemutar musik offline untuk lagu lokal di perangkat.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  just_audio: ^0.9.40
+  just_audio_background: ^0.0.1-beta.13
+  on_audio_query: ^2.9.0
+  rxdart: ^0.28.0
+
+# on_audio_query_android 1.1.0 tidak bisa di-build dengan Android Gradle Plugin
+# baru, jadi dipakai salinan yang sudah ditambal.
+dependency_overrides:
+  on_audio_query_android:
+    path: packages/on_audio_query_android
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
