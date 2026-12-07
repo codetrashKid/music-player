@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:on_audio_query/on_audio_query.dart';
 
+import 'lyrics_page.dart';
 import 'player_service.dart';
+import 'song_artwork.dart';
 
 class PlayerPage extends StatelessWidget {
   const PlayerPage({super.key});
@@ -22,6 +23,13 @@ class PlayerPage extends StatelessWidget {
         centerTitle: true,
         actions: [
           IconButton(
+            tooltip: 'Lirik',
+            icon: const Icon(Icons.lyrics_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const LyricsPage()),
+            ),
+          ),
+          IconButton(
             tooltip: 'Timer tidur',
             icon: const Icon(Icons.bedtime_outlined),
             onPressed: () => _sleepSheet(context),
@@ -39,20 +47,12 @@ class PlayerPage extends StatelessWidget {
               const Spacer(),
               AspectRatio(
                 aspectRatio: 1,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: QueryArtworkWidget(
-                    id: song.id,
-                    type: ArtworkType.AUDIO,
-                    size: 800,
-                    quality: 100,
-                    artworkFit: BoxFit.cover,
-                    artworkBorder: BorderRadius.zero,
-                    nullArtworkWidget: Container(
-                      color: scheme.secondaryContainer,
-                      child: Icon(Icons.music_note,
-                          size: 96, color: scheme.onSecondaryContainer),
-                    ),
+                child: LayoutBuilder(
+                  builder: (_, box) => SongArtwork(
+                    song: song,
+                    size: box.maxWidth,
+                    radius: 24,
+                    iconSize: 96,
                   ),
                 ),
               ),

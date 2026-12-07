@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 
+import 'folders.dart';
 import 'player_page.dart';
 import 'player_service.dart';
+import 'song_artwork.dart';
 
 class LibraryPage extends StatefulWidget {
   const LibraryPage({super.key});
@@ -18,7 +20,9 @@ class LibraryPage extends StatefulWidget {
 class _LibraryPageState extends State<LibraryPage> {
   final _query = OnAudioQuery();
   final _svc = PlayerService.instance;
-  List<SongModel> _all = [];
+  List<SongModel> _all = []; // Lagu di folder terpilih.
+  List<SongModel> _library = []; // Semua lagu di perangkat.
+  Set<String> _folders = {};
   String _filter = '';
   bool _loading = true;
   bool _denied = false;
@@ -67,11 +71,14 @@ class _LibraryPageState extends State<LibraryPage> {
         uriType: UriType.EXTERNAL,
         ignoreCase: true,
       );
+      final folders = await loadFolders();
       if (!mounted) return;
       setState(() {
-        _all = songs
+        _library = songs
             .where((s) => s.isMusic == true && (s.duration ?? 0) > 30000)
             .toList();
+        _folders = folders;
+        _all = songsInFolders(_library, folders);
         _loading = false;
       });
     } catch (e) {
@@ -82,6 +89,17 @@ class _LibraryPageState extends State<LibraryPage> {
         _failed = true;
       });
     }
+  }
+
+  Future<void> _chooseFolders() async {
+    final chosen = await pickFolders(context, _library, _folders);
+    if (chosen == null) return;
+    await saveFolders(chosen);
+    if (!mounted) return;
+    setState(() {
+      _folders = chosen;
+      _all = songsInFolders(_library, chosen);
+    });
   }
 
   List<SongModel> get _shown {
@@ -101,6 +119,12 @@ class _LibraryPageState extends State<LibraryPage> {
       appBar: AppBar(
         title: const Text('Musik Saya'),
         actions: [
+          IconButton(
+            tooltip: 'Folder musik',
+            icon: Icon(
+                _folders.isEmpty ? Icons.folder_outlined : Icons.folder),
+            onPressed: _loading || _denied || _failed ? null : _chooseFolders,
+          ),
           IconButton(
             tooltip: 'Acak semua',
             icon: const Icon(Icons.shuffle),
@@ -164,20 +188,7 @@ class _LibraryPageState extends State<LibraryPage> {
             builder: (_, snap) {
               final playing = _svc.currentSong?.id == s.id;
               return ListTile(
-                leading: QueryArtworkWidget(
-                  id: s.id,
-                  type: ArtworkType.AUDIO,
-                  artworkBorder: BorderRadius.circular(8),
-                  nullArtworkWidget: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.music_note),
-                  ),
-                ),
+                leading: SongArtwork(song: s, size: 48),
                 title: Text(s.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -237,12 +248,7 @@ class MiniPlayer extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  leading: QueryArtworkWidget(
-                    id: song.id,
-                    type: ArtworkType.AUDIO,
-                    artworkBorder: BorderRadius.circular(8),
-                    nullArtworkWidget: const Icon(Icons.music_note),
-                  ),
+                  leading: SongArtwork(song: song, size: 48),
                   title: Text(song.title,
                       maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(song.artist ?? '',

@@ -61,6 +61,9 @@ class PlayerService {
           title: s.title,
           artist: s.artist ?? 'Artis tidak diketahui',
           album: s.album,
+          // Sampul di notifikasi dan layar kunci (Android 10+).
+          artUri: s.uri != null ? Uri.parse(s.uri!) : null,
+          extras: const {'loadThumbnailUri': 'true'},
         ),
       );
     }).toList();

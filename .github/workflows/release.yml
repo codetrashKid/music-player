@@ -36,6 +36,8 @@ jobs:
 
       - run: flutter analyze --no-fatal-infos
 
+      - run: flutter test
+
       # Opsional. Tanpa secret ini APK ditandatangani dengan kunci debug.
       - name: Siapkan keystore
         env:

@@ -2,6 +2,13 @@
 
 Pemutar musik untuk lagu lokal di perangkat.
 
+## Fitur
+- Pilih folder sumber musik (ikon folder di halaman utama).
+- Sampul diambil dari metadata file, dengan cadangan dari MediaStore.
+- Lirik: dari tag file, file `.lrc`/`.txt` unggahan sendiri, atau dicari di
+  [LRCLIB](https://lrclib.net). Pencarian online hanya berjalan saat tombolnya
+  ditekan, dan mengirim judul serta artis lagu ke layanan tersebut.
+
 ## Menjalankan
 ```
 flutter pub get
