@@ -7,7 +7,9 @@ import 'package:on_audio_query/on_audio_query.dart';
 
 import 'lyrics.dart';
 import 'lyrics_service.dart';
+import 'lyrics_sync_page.dart';
 import 'player_service.dart';
+import 'song_artwork.dart';
 
 /// Lirik lagu yang sedang diputar; ikut berganti saat lagunya berganti.
 class LyricsPage extends StatelessWidget {
@@ -39,6 +41,7 @@ class _SongLyrics extends StatefulWidget {
 class _SongLyricsState extends State<_SongLyrics> {
   final _lyrics = LyricsService.instance;
   List<LyricLine> _lines = [];
+  String _raw = '';
   bool _loading = true;
   bool _saved = false;
 
@@ -55,7 +58,8 @@ class _SongLyricsState extends State<_SongLyrics> {
       if (!mounted) return;
       setState(() {
         _saved = saved;
-        _lines = text == null ? [] : parseLyrics(text);
+        _raw = text ?? '';
+        _lines = parseLyrics(_raw);
         _loading = false;
       });
     } catch (e) {
@@ -125,10 +129,55 @@ class _SongLyricsState extends State<_SongLyrics> {
     if (mounted) await _load();
   }
 
+  bool get _synced => _lines.isNotEmpty && _lines.first.time != null;
+
+  /// Memajukan (positif) atau memundurkan lirik, lalu menyimpannya.
+  Future<void> _shift(Duration delta) async {
+    final text = shiftLyrics(_raw, delta);
+    setState(() {
+      _raw = text;
+      _lines = parseLyrics(text);
+      _saved = true;
+    });
+    try {
+      await _lyrics.save(widget.song, text);
+    } catch (e) {
+      debugPrint('Gagal menyimpan lirik: $e');
+      if (mounted) _message('Perubahan tidak bisa disimpan.');
+    }
+  }
+
+  Future<void> _syncByTap() async {
+    final texts = [
+      for (final l in _lines)
+        if (l.text.isNotEmpty) l.text
+    ];
+    final result = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+          builder: (_) => LyricsSyncPage(song: widget.song, lines: texts)),
+    );
+    if (result == null) return;
+    // Disimpan walau halaman ini sudah berganti lagu.
+    try {
+      await _lyrics.save(widget.song, result);
+    } catch (e) {
+      debugPrint('Gagal menyimpan lirik: $e');
+      if (mounted) _message('Lirik tidak bisa disimpan.');
+    }
+    if (mounted) await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
+    return SongColorBuilder(song: widget.song, builder: _page);
+  }
+
+  Widget _page(BuildContext context, Color color) {
     return Scaffold(
+      backgroundColor: color,
+      bottomNavigationBar: _loading || _lines.isEmpty ? null : _syncBar(),
       appBar: AppBar(
+        backgroundColor: color,
         title: Text(widget.song.title,
             maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
@@ -142,6 +191,12 @@ class _SongLyricsState extends State<_SongLyrics> {
             icon: const Icon(Icons.upload_file),
             onPressed: _loading ? null : _upload,
           ),
+          if (_lines.isNotEmpty)
+            IconButton(
+              tooltip: 'Samakan dengan lagu',
+              icon: const Icon(Icons.touch_app_outlined),
+              onPressed: _loading ? null : _syncByTap,
+            ),
           if (_saved)
             IconButton(
               tooltip: 'Hapus lirik tersimpan',
@@ -151,6 +206,41 @@ class _SongLyricsState extends State<_SongLyrics> {
         ],
       ),
       body: _body(),
+    );
+  }
+
+  Widget _syncBar() {
+    const step = Duration(milliseconds: 500);
+    final style = TextButton.styleFrom(foregroundColor: Colors.white);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: _synced
+            ? Row(children: [
+                Expanded(
+                  child: TextButton(
+                    style: style,
+                    onPressed: () => _shift(-step),
+                    child: const Text('Lirik kecepatan',
+                        textAlign: TextAlign.center),
+                  ),
+                ),
+                Expanded(
+                  child: TextButton(
+                    style: style,
+                    onPressed: () => _shift(step),
+                    child: const Text('Lirik terlambat',
+                        textAlign: TextAlign.center),
+                  ),
+                ),
+              ])
+            : TextButton.icon(
+                style: style,
+                onPressed: _syncByTap,
+                icon: const Icon(Icons.touch_app_outlined),
+                label: const Text('Samakan lirik dengan lagu'),
+              ),
+      ),
     );
   }
 
@@ -224,7 +314,6 @@ class _LyricsViewState extends State<_LyricsView> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final synced = widget.lines.first.time != null;
 
     return StreamBuilder<Duration>(
@@ -250,14 +339,15 @@ class _LyricsViewState extends State<_LyricsView> {
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Text(
                       widget.lines[i].text,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: i == active ? FontWeight.bold : null,
-                        color: i == active
-                            ? theme.colorScheme.primary
-                            : synced
-                                ? theme.colorScheme.onSurfaceVariant
-                                : null,
+                      style: TextStyle(
+                        fontSize: 24,
+                        height: 1.3,
+                        fontWeight: FontWeight.bold,
+                        color: !synced || i == active
+                            ? Colors.white
+                            : i < active
+                                ? Colors.white60
+                                : Colors.white38,
                       ),
                     ),
                   ),

@@ -69,14 +69,14 @@ jobs:
         run: |
           flutter build apk --release --build-number="$GITHUB_RUN_NUMBER"
           cp build/app/outputs/flutter-apk/app-release.apk \
-            "musik-player-${{ steps.versi.outputs.tag }}.apk"
+            "birevay-music-${{ steps.versi.outputs.tag }}.apk"
 
       - name: Buat GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${{ steps.versi.outputs.tag }}" \
-            "musik-player-${{ steps.versi.outputs.tag }}.apk" \
+            "birevay-music-${{ steps.versi.outputs.tag }}.apk" \
             --target "$GITHUB_SHA" \
-            --title "Musik Player ${{ steps.versi.outputs.tag }}" \
+            --title "BirevAy Music App ${{ steps.versi.outputs.tag }}" \
             --generate-notes

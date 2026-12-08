@@ -1,13 +1,19 @@
-# Musik Player (offline, Android)
+# BirevAy Music App (offline, Android)
 
 Pemutar musik untuk lagu lokal di perangkat.
 
 ## Fitur
-- Pilih folder sumber musik (ikon folder di halaman utama).
+- Layar pembuka 5 detik.
+- Tampilan gelap dengan tab Beranda, Cari, dan Koleksi Kamu.
+- Playlist buatan sendiri (tambah, urutkan, ganti nama, hapus) dan Lagu yang
+  Disukai.
+- Pilih folder sumber musik (ikon folder di Beranda).
 - Sampul diambil dari metadata file, dengan cadangan dari MediaStore.
 - Lirik: dari tag file, file `.lrc`/`.txt` unggahan sendiri, atau dicari di
   [LRCLIB](https://lrclib.net). Pencarian online hanya berjalan saat tombolnya
   ditekan, dan mengirim judul serta artis lagu ke layanan tersebut.
+- Lirik yang meleset bisa digeser per 0,5 detik; lirik tanpa waktu bisa
+  disamakan dengan lagu dengan mengetuk tiap baris saat dinyanyikan.
 
 ## Menjalankan
 ```

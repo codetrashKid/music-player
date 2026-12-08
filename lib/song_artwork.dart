@@ -41,6 +41,56 @@ class _EmbeddedArt {
   }
 }
 
+/// Warna latar yang diambil dari sampul lagu.
+class SongColorBuilder extends StatefulWidget {
+  const SongColorBuilder(
+      {super.key, required this.song, required this.builder});
+
+  final SongModel song;
+  final Widget Function(BuildContext context, Color color) builder;
+
+  @override
+  State<SongColorBuilder> createState() => _SongColorBuilderState();
+}
+
+class _SongColorBuilderState extends State<SongColorBuilder> {
+  static const _fallback = Color(0xFF404040);
+  Color _color = _fallback;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(SongColorBuilder old) {
+    super.didUpdateWidget(old);
+    if (old.song.data != widget.song.data) _load();
+  }
+
+  Future<void> _load() async {
+    final path = widget.song.data;
+    var color = _fallback;
+    try {
+      final bytes = await _EmbeddedArt.load(path);
+      if (bytes != null) {
+        final scheme = await ColorScheme.fromImageProvider(
+          provider: ResizeImage(MemoryImage(bytes), width: 64),
+          brightness: Brightness.dark,
+        );
+        color = scheme.primaryContainer;
+      }
+    } catch (_) {
+      // Gambar rusak: pakai warna bawaan.
+    }
+    if (mounted && path == widget.song.data) setState(() => _color = color);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _color);
+}
+
 /// Sampul lagu: dari metadata file, lalu MediaStore, lalu ikon not musik.
 class SongArtwork extends StatefulWidget {
   const SongArtwork({

@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
-import 'library_page.dart';
+import 'home_shell.dart';
+import 'playlists.dart';
+import 'splash_page.dart';
+import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.example.musik_player.audio',
-    androidNotificationChannelName: 'Pemutar Musik',
+    androidNotificationChannelName: appName,
     androidNotificationOngoing: true,
   );
+  await PlaylistStore.instance.load();
   runApp(const MusicApp());
 }
 
@@ -19,21 +23,10 @@ class MusicApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Musik Player',
+      title: appName,
       debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.system,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
-          brightness: Brightness.dark,
-        ),
-      ),
-      home: const LibraryPage(),
+      theme: buildTheme(),
+      home: const SplashPage(next: HomeShell()),
     );
   }
 }

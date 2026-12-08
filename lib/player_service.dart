@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'dart:async';
+import 'dart:math';
 
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -50,7 +51,21 @@ class PlayerService {
     return songs[i];
   }
 
+  /// Memutar [list] berurutan mulai dari [index].
+  Future<void> playFrom(List<SongModel> list, int index) async {
+    await player.setShuffleModeEnabled(false);
+    await playQueue(list, index);
+  }
+
+  /// Memutar [list] secara acak.
+  Future<void> playShuffled(List<SongModel> list) async {
+    await player.setShuffleModeEnabled(true);
+    await playQueue(list, Random().nextInt(list.length));
+  }
+
   Future<void> playQueue(List<SongModel> list, int index) async {
+    // Disalin supaya perubahan playlist tidak menggeser antrean.
+    list = List.of(list);
     songs = list;
     final sources = list.map((s) {
       final uri = s.uri != null ? Uri.parse(s.uri!) : Uri.file(s.data);
