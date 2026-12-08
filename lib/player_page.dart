@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 
+import 'chord_page.dart';
 import 'lyrics_page.dart';
 import 'player_service.dart';
 import 'playlist_dialogs.dart';
@@ -209,6 +210,14 @@ class PlayerPage extends StatelessWidget {
                 onPressed: () => _sleepSheet(context),
               ),
               const Spacer(),
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                icon: const Icon(Icons.piano),
+                label: const Text('Chord'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const ChordPage()),
+                ),
+              ),
               TextButton.icon(
                 style: TextButton.styleFrom(foregroundColor: Colors.white),
                 icon: const Icon(Icons.lyrics_outlined),

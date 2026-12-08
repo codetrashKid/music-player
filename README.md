@@ -15,6 +15,10 @@ Pemutar musik untuk lagu lokal di perangkat.
 - Lirik yang meleset bisa digeser per 0,5 detik; lirik tanpa waktu bisa
   disamakan dengan lagu dengan mengetuk tiap baris saat dinyanyikan.
 
+- Chord: perkiraan chord (mayor/minor), nada dasar, dan tempo dari audio lagu,
+  dihitung di perangkat. Chord berjalan mengikuti lagu, bisa ditranspose, dan
+  bisa dikoreksi dengan menahan chord-nya. Hasilnya perkiraan dan bisa keliru.
+
 ## Menjalankan
 ```
 flutter pub get
