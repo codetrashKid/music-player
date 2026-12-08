@@ -45,8 +45,12 @@ class ChordService {
 
   /// Menganalisis lagu lalu menyimpan hasilnya. Tetap berjalan walau halaman
   /// pemanggilnya sudah ditutup.
-  Future<ChordSheet> analyze(SongModel song) => _running[song.id] ??=
-      _analyze(song).whenComplete(() => _running.remove(song.id));
+  Future<ChordSheet> analyze(SongModel song) =>
+      _running[song.id] ??= _analyze(song).whenComplete(() {
+        // Jangan dikembalikan: remove() memberi Future ini sendiri, sehingga
+        // whenComplete akan menunggunya dan tidak pernah selesai.
+        _running.remove(song.id);
+      });
 
   Future<ChordSheet> _analyze(SongModel song) async {
     final cache = await getTemporaryDirectory();

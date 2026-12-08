@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon tombol notifikasi dicari audio_service lewat namanya, jadi tanpa ini
+     dibuang oleh resource shrinker di build release. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/audio_service_*" />
